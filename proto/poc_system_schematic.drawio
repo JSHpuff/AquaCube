@@ -1,0 +1,155 @@
+<mxfile host="app.diagrams.net" modified="2026-12-20T04:20:00.000Z" agent="Antigravity" version="24.7.17" type="device">
+  <diagram id="aquacube-poc-sch" name="AquaCube PoC 系統原理圖">
+    <mxGraphModel dx="1420" dy="860" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1400" pageHeight="900" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+
+        <!-- Title Banner -->
+        <mxCell id="title" value="AquaCube — 階段一（PoC）系統接線與外部 W25Q32 原理圖" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#0f172a;fontColor=#ffffff;strokeColor=#0f172a;fontSize=16;fontStyle=1;align=left;spacingLeft=16;" vertex="1" parent="1">
+          <mxGeometry x="30" y="20" width="1320" height="44" as="geometry" />
+        </mxCell>
+
+        <!-- ==================== POWER SECTION (TOP LEFT) ==================== -->
+        <mxCell id="grp_pwr" value="電源與充電子系統（PoC 模組）" style="rounded=1;whiteSpace=wrap;html=1;verticalAlign=top;fillColor=#fffbeb;strokeColor=#d97706;strokeWidth=2;fontStyle=1;fontSize=13;fontColor=#92400e;dashed=1;" vertex="1" parent="1">
+          <mxGeometry x="30" y="80" width="430" height="270" as="geometry" />
+        </mxCell>
+
+        <mxCell id="bat" value="603040 鋰聚合物電池&#xa;3.7V (750~800 mAh)&#xa;滿電 4.2V / 低電警示 3.4V" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fef3c7;strokeColor=#d97706;fontStyle=1;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="50" y="120" width="170" height="65" as="geometry" />
+        </mxCell>
+
+        <mxCell id="tp4056" value="TP4056 Type-C 充電小板&#xa;USB-C 5V → 4.2V 充電&#xa;輸出: OUT+ / OUT-" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fed7aa;strokeColor=#c2410c;fontStyle=1;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="50" y="210" width="170" height="60" as="geometry" />
+        </mxCell>
+
+        <mxCell id="mt3608" value="[環島科技] MT3608 升壓小板&#xa;輸入: 3.7~4.2V (或 5V)&#xa;輸出調準: 12.0V (OLED VCC)&#xa;⚠ 接屏前必用萬用表確認 12V!" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fee2e2;strokeColor=#dc2626;fontStyle=1;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="250" y="120" width="190" height="80" as="geometry" />
+        </mxCell>
+
+        <mxCell id="vdiv" value="電量分壓電路&#xa;1MΩ + 1MΩ (1/2 VBAT)&#xa;漏電流 ~2 µA" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fef9c3;strokeColor=#ca8a04;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="250" y="220" width="190" height="55" as="geometry" />
+        </mxCell>
+
+        <mxCell id="gnd_note" value="★ 全系統共地（GND）：FPGA 核心板、ESP32-S3、MT3608、OLED 轉接板、感測器必須共接 GND" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#fef3c7;strokeColor=#b45309;fontSize=11;fontStyle=1;fontColor=#78350f;" vertex="1" parent="1">
+          <mxGeometry x="50" y="295" width="390" height="40" as="geometry" />
+        </mxCell>
+
+        <!-- ==================== EXTERNAL W25Q32 FLASH (MID LEFT) ==================== -->
+        <mxCell id="w25q32" value="外部 SPI Flash 模組（蝦皮 ►937◄）&#xa;W25Q32 (32Mbit / 4MB)&#xa;────────────────────&#xa;VCC  ← 3.3V (接核心板 3.3V)&#xa;GND  ← GND&#xa;CS   ← FPGA User_IO (SPI_CS_N)&#xa;CLK  ← FPGA User_IO (SPI_SCK)&#xa;DI   ← FPGA User_IO (SPI_MOSI)&#xa;DO   → FPGA User_IO (SPI_MISO)&#xa;────────────────────&#xa;★ 接獨立 User I/O，不與板載&#xa;LPC11U35 燒錄 Flash 搶總線！" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ccfbf1;strokeColor=#0f766e;strokeWidth=2;fontSize=11;align=left;spacingLeft=10;" vertex="1" parent="1">
+          <mxGeometry x="30" y="380" width="250" height="205" as="geometry" />
+        </mxCell>
+
+        <!-- ==================== ESP32-S3 MCU (BOTTOM LEFT) ==================== -->
+        <mxCell id="esp32" value="ESP32-S3 開發板（手邊現有）&#xa;平時 100% Deep Sleep (~10 µA)&#xa;────────────────────&#xa;• BLE 換魚種 / 設定參數&#xa;• ADC 腳 ← 接 1MΩ+1MΩ 分壓&#xa;• GPIO_IRQ → 通知 FPGA 低電量&#xa;• UART / SPI → 傳設定給 FPGA&#xa;• 側鍵 (長按 3s 喚醒 / BOOT)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f3e8ff;strokeColor=#7e22ce;strokeWidth=2;fontSize=11;align=left;spacingLeft=10;" vertex="1" parent="1">
+          <mxGeometry x="30" y="615" width="250" height="165" as="geometry" />
+        </mxCell>
+
+        <mxCell id="btn" value="微動按鍵&#xa;短按: 互動&#xa;長按3s: BLE喚醒" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e0f2fe;strokeColor=#0284c7;fontStyle=1;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="320" y="665" width="130" height="65" as="geometry" />
+        </mxCell>
+
+        <!-- ==================== CENTER: iCE40UP5K FPGA CORE BOARD ==================== -->
+        <mxCell id="fpga" value="LT Lattice iCE40UP5K FPGA 核心板（露天賣場）&#xa;核心: iCE40UP5K-SG48I (128KB SPRAM, 內建 3.3V/1.2V)&#xa;板載: LPC11U35 USB 下載器 + 板載開機 Flash&#xa;══════════════════════════════════&#xa;【右側：OLED 8080 8-bit 並口 (共 13 根訊號)】&#xa;  • D[7:0] (8 根資料線) → 30-pin 轉接板 Pin 7~14&#xa;  • WR# (R/W#, Pin 16) / CS# (Pin 19) / D/C# (Pin 20)&#xa;  • RES# (Pin 21) / RD# (拉高 3.3V 或接 GPIO)&#xa;&#xa;【左側：獨立 User SPI (4 線) 接外部 W25Q32】&#xa;  • USER_SPI_CS_N / SCK / MOSI / MISO&#xa;&#xa;【下方：I2C 匯流排 (共用 SDA/SCL) + 中斷】&#xa;  • I2C_SDA / I2C_SCL (各接 4.7kΩ 上拉至 3.3V)&#xa;  • LIS3DH_INT1 (頂敲/側敲/晃動喚醒)&#xa;&#xa;【左下：與 ESP32-S3 低速通訊】&#xa;  • UART_RX/TX (或 SPI) + LOW_BAT_IRQ" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dbeafe;strokeColor=#1d4ed8;strokeWidth=2.5;fontSize=11;align=left;spacingLeft=12;" vertex="1" parent="1">
+          <mxGeometry x="490" y="250" width="380" height="335" as="geometry" />
+        </mxCell>
+
+        <mxCell id="pc_usb" value="電腦 USB-C&#xa;Yosys + nextpnr&#xa;直接燒錄 LPC11U35&#xa;(免另買下載器)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e2e8f0;strokeColor=#475569;fontStyle=1;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="595" y="100" width="170" height="75" as="geometry" />
+        </mxCell>
+
+        <!-- ==================== BOTTOM RIGHT: SENSORS ==================== -->
+        <mxCell id="lis3dh" value="LIS3DH 三軸加速度計模組&#xa;──────────────────&#xa;VCC ← 3.3V / GND ← GND&#xa;SDA / SCL ↔ FPGA I2C (0x18)&#xa;INT1 → FPGA GPIO&#xa;★ 單顆全包：頂敲(Z)＋側敲(±X/Y)＋晃動" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dcfce7;strokeColor=#15803d;strokeWidth=2;fontSize=11;align=left;spacingLeft=10;" vertex="1" parent="1">
+          <mxGeometry x="490" y="635" width="250" height="125" as="geometry" />
+        </mxCell>
+
+        <mxCell id="veml7700" value="VEML7700 環境光感模組（正式保留）&#xa;──────────────────&#xa;VCC ← 3.3V / GND ← GND&#xa;SDA / SCL ↔ FPGA I2C (0x10)&#xa;★ 自動調降夜間 OLED 亮度&#xa;省電 30~45%，待機僅 1~2 µA" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dcfce7;strokeColor=#15803d;strokeWidth=2;fontSize=11;align=left;spacingLeft=10;" vertex="1" parent="1">
+          <mxGeometry x="770" y="635" width="250" height="125" as="geometry" />
+        </mxCell>
+
+        <!-- ==================== RIGHT: OLED 30-PIN ADAPTER + SCREEN ==================== -->
+        <mxCell id="oled_grp" value="顯示與光學子系統（30-pin 0.5mm 上接式轉接板）" style="rounded=1;whiteSpace=wrap;html=1;verticalAlign=top;fillColor=#fdf2f8;strokeColor=#be185d;strokeWidth=2;fontStyle=1;fontSize=13;fontColor=#9d174d;dashed=1;" vertex="1" parent="1">
+          <mxGeometry x="960" y="80" width="390" height="515" as="geometry" />
+        </mxCell>
+
+        <mxCell id="oled_fpc" value="30-pin 0.5mm 上接式 FPC 轉 2.54mm 轉接板&#xa;接 1.5 吋 SSD1351 128×128 OLED 裸屏&#xa;══════════════════════════════&#xa;【電源腳】&#xa;  • Pin 2 (VCC)   ← 12.0V (接 MT3608 輸出) + 10µF/25V&#xa;  • Pin 4 (VDDIO) ← 3.3V (邏輯電源) + 0.1µF&#xa;  • Pin 3 (VCOMH) → 4.7µF/25V 電容落地&#xa;  • Pin 1 (GND)   → 系統 GND&#xa;&#xa;【模式選擇：設為 8080 8-bit 並口】&#xa;  • Pin 18 (BS1)  ← 3.3V (High)&#xa;  • Pin 17 (BS0)  ← GND  (Low)&#xa;&#xa;【電流設定】&#xa;  • Pin 22 (IREF) → 910kΩ (1% 金屬膜) 落地&#xa;&#xa;【8080 並口訊號】&#xa;  • Pin 7~14: D7~D0 ← FPGA&#xa;  • Pin 16 (R/W# = WR#)、Pin 19 (CS#)&#xa;  • Pin 20 (D/C#)、Pin 21 (RES#)&#xa;  (Pin 10~15, 25~30 請補拍規格書下半張核對)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fce7f3;strokeColor=#db2777;strokeWidth=2;fontSize=11;align=left;spacingLeft=10;" vertex="1" parent="1">
+          <mxGeometry x="980" y="115" width="350" height="350" as="geometry" />
+        </mxCell>
+
+        <mxCell id="prism" value="30 × 30 × 30 mm 50:50 分光稜鏡&#xa;直接置於 OLED 玻璃正上方&#xa;無實體電源 LED（電量/充電直接畫於 OLED 角落）" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e0e7ff;strokeColor=#4338ca;strokeWidth=2;fontStyle=1;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="980" y="490" width="350" height="80" as="geometry" />
+        </mxCell>
+
+        <!-- ==================== CONNECTIONS (EDGES) ==================== -->
+        <!-- Battery <-> TP4056 -->
+        <mxCell id="e1" value="VBAT (3.7~4.2V)" style="edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#d97706;strokeWidth=2;fontSize=10;fontStyle=1;" edge="1" parent="1" source="bat" target="tp4056">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <!-- Battery -> MT3608 -->
+        <mxCell id="e2" value="3.7~4.2V" style="edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#dc2626;strokeWidth=2;fontSize=10;" edge="1" parent="1" source="bat" target="mt3608">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <!-- Battery -> Vdiv -->
+        <mxCell id="e3" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#ca8a04;strokeWidth=1.5;" edge="1" parent="1" source="tp4056" target="vdiv">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <!-- MT3608 -> OLED 12V -->
+        <mxCell id="e4" value="12.0V OLED VCC (Pin 2)" style="edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#dc2626;strokeWidth=2.5;fontSize=11;fontStyle=1;fontColor=#dc2626;" edge="1" parent="1" source="mt3608" target="oled_fpc">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="470" y="160" />
+              <mxPoint x="470" y="70" />
+              <mxPoint x="940" y="70" />
+              <mxPoint x="940" y="170" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <!-- PC USB -> FPGA -->
+        <mxCell id="e5" value="USB-C 供電＋燒錄" style="edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#475569;strokeWidth=2;fontSize=10;" edge="1" parent="1" source="pc_usb" target="fpga">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <!-- W25Q32 <-> FPGA -->
+        <mxCell id="e6" value="獨立 User SPI (4線)&#xa;CS / SCK / MOSI / MISO + 3.3V" style="edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#0f766e;strokeWidth=2.5;fontSize=10;fontStyle=1;fontColor=#0f766e;startArrow=classic;endArrow=classic;" edge="1" parent="1" source="w25q32" target="fpga">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <!-- FPGA -> OLED 8080 -->
+        <mxCell id="e7" value="8080 8-bit 並口&#xa;D[7:0], WR#, CS#, D/C#, RES#&#xa;+ 3.3V (VDDIO)" style="edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#db2777;strokeWidth=2.5;fontSize=10;fontStyle=1;fontColor=#9d174d;" edge="1" parent="1" source="fpga" target="oled_fpc">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <!-- FPGA <-> LIS3DH -->
+        <mxCell id="e8" value="I2C + INT1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#15803d;strokeWidth=2;fontSize=10;fontStyle=1;startArrow=classic;endArrow=classic;" edge="1" parent="1" source="fpga" target="lis3dh">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <!-- FPGA <-> VEML7700 -->
+        <mxCell id="e9" value="共用 I2C (SDA/SCL)" style="edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#15803d;strokeWidth=2;fontSize=10;fontStyle=1;startArrow=classic;endArrow=classic;" edge="1" parent="1" source="fpga" target="veml7700">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <!-- ESP32 <-> FPGA -->
+        <mxCell id="e10" value="UART/SPI + LOW_BAT_IRQ" style="edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#7e22ce;strokeWidth=2;fontSize=10;fontStyle=1;startArrow=classic;endArrow=classic;" edge="1" parent="1" source="esp32" target="fpga">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="410" y="640" />
+              <mxPoint x="410" y="540" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <!-- Vdiv -> ESP32 ADC -->
+        <mxCell id="e11" value="ADC 電量" style="edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#ca8a04;strokeWidth=1.5;fontSize=10;" edge="1" parent="1" source="vdiv" target="esp32">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="345" y="625" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <!-- Button -> ESP32 -->
+        <mxCell id="e12" value="喚醒/BOOT" style="edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#0284c7;strokeWidth=1.5;fontSize=10;" edge="1" parent="1" source="btn" target="esp32">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <!-- OLED -> Prism -->
+        <mxCell id="e13" value="45° 向上投影" style="edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#4338ca;strokeWidth=2;fontSize=10;fontStyle=1;" edge="1" parent="1" source="oled_fpc" target="prism">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

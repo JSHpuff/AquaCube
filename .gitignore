@@ -1,0 +1,26 @@
+# Office / Excel temp lock files
+~$*.xlsx
+~$*.docx
+
+# FPGA build & simulation outputs
+*.json
+*.asc
+*.bin
+*.vvp
+*.vcd
+*.fst
+*.rpt
+build/
+
+# KiCad backups & temporary files
+*-backups/
+*.kicad_pcb-bak
+*.kicad_sch-bak
+*.lck
+fp-info-cache
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+__pycache__/
+*.pyc

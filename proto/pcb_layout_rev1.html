@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AquaCube Rev 1.0 — 40×40 mm PCB 佈局示意圖</title>
+  <style>
+    :root {
+      --background: #0f172a;
+      --card: #1e293b;
+      --card-border: #334155;
+      --border: #475569;
+      --foreground: #f1f5f9;
+      --muted-foreground: #94a3b8;
+      --primary: #38bdf8;
+      --primary-foreground: #0f172a;
+      --secondary: #334155;
+      --secondary-foreground: #e2e8f0;
+      --success: #22c55e;
+      --warning: #f59e0b;
+      --error: #ef4444;
+      --chart-1: #38bdf8;
+      --chart-2: #a855f7;
+      --chart-3: #14b8a6;
+      --chart-4: #ec4899;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 20px;
+      background: var(--background);
+      color: var(--foreground);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft JhengHei", sans-serif;
+      line-height: 1.5;
+    }
+    .container { max-width: 960px; margin: 0 auto; }
+    .header {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 12px; padding-bottom: 12px; border-bottom: 1px solid var(--card-border); margin-bottom: 16px;
+    }
+    .header h1 { margin: 0; font-size: 18px; font-weight: 700; }
+    .controls { display: flex; flex-wrap: wrap; gap: 8px; }
+    .btn {
+      padding: 6px 12px; border-radius: 6px; font-size: 13px; cursor: pointer;
+      border: 1px solid var(--card-border); background: var(--card); color: var(--foreground);
+      transition: all 0.15s;
+    }
+    .btn.active {
+      border-color: var(--primary); background: var(--primary); color: var(--primary-foreground); font-weight: 600;
+    }
+    .grid { display: grid; grid-template-columns: 1fr; gap: 20px; align-items: start; }
+    @media (min-width: 720px) { .grid { grid-template-columns: 7fr 5fr; } }
+    .svg-wrap { display: flex; justify-content: center; background: #0b1120; border: 1px solid var(--card-border); border-radius: 10px; padding: 12px; }
+    svg { width: 100%; max-width: 440px; height: auto; user-select: none; }
+    .comp-box { cursor: pointer; transition: filter 0.15s; }
+    .comp-box:hover { filter: brightness(1.2); }
+    .comp-selected rect, .comp-selected circle { stroke-width: 2.5 !important; }
+    .layer-hidden { display: none; }
+    .card {
+      background: var(--card); border: 1px solid var(--card-border); border-radius: 10px; padding: 16px;
+      margin-bottom: 12px;
+    }
+    .card-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 6px; }
+    .card-title { font-size: 15px; font-weight: 700; }
+    .badge { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; padding: 2px 8px; border-radius: 4px; background: var(--secondary); color: var(--secondary-foreground); }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; color: var(--muted-foreground); margin: 4px 0 8px; }
+    .desc { font-size: 13px; margin: 0; color: var(--foreground); }
+    ul { margin: 8px 0 0; padding-left: 18px; font-size: 13px; color: var(--muted-foreground); }
+    li { margin-bottom: 4px; }
+    li strong { color: var(--foreground); }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <div>
+        <h1>AquaCube Rev 1.0 — 40×40 mm PCB 佈局圖（1:1 比例）</h1>
+        <div class="mono" style="margin:2px 0 0;">4層板 0.8mm · 單面貼片 · 底座 46×46×14.5–15.5mm · 含 LIS3DH + VEML7700</div>
+      </div>
+      <div class="controls">
+        <button id="btn-top" class="btn active" onclick="toggleLayer('top')">Top 元件</button>
+        <button id="btn-bat" class="btn" onclick="toggleLayer('bat')">底層電池 / RF 淨空</button>
+        <button id="btn-mech" class="btn active" onclick="toggleLayer('mech')">外殼 / 鎖點</button>
+        <button id="btn-route" class="btn" onclick="toggleLayer('route')">關鍵走線</button>
+      </div>
+    </div>
+
+    <div class="grid">
+      <div class="svg-wrap">
+        <svg id="pcb-svg" viewBox="-42 -42 404 404">
+          <defs>
+            <pattern id="grid-mm" width="40" height="40" patternUnits="userSpaceOnUse">
+              <path d="M 40 0 L 0 0 0 40" fill="none" stroke="#475569" stroke-width="0.6" opacity="0.45"/>
+            </pattern>
+            <pattern id="hatch-rf" width="6" height="6" patternTransform="rotate(45 0 0)" patternUnits="userSpaceOnUse">
+              <line x1="0" y1="0" x2="0" y2="6" stroke="#ef4444" stroke-width="1.4" opacity="0.6"/>
+            </pattern>
+          </defs>
+
+          <!-- Outer 46x46 mm enclosure outline -->
+          <g id="layer-mech">
+            <rect x="-24" y="-24" width="368" height="368" rx="18" fill="none" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="6 4" opacity="0.75"/>
+            <text x="160" y="-29" text-anchor="middle" font-size="12" fill="#94a3b8" font-family="monospace">46 × 46 mm 外殼內框</text>
+            <rect x="-21" y="165" width="16" height="110" rx="3" fill="#f59e0b" fill-opacity="0.18" stroke="#f59e0b" stroke-width="1.2" stroke-dasharray="3 2"/>
+            <text x="-13" y="220" text-anchor="middle" font-size="12" fill="#f59e0b" transform="rotate(-90 -13 220)" font-family="monospace">線槽</text>
+            <rect x="40" y="56" width="240" height="240" rx="2" fill="none" stroke="#38bdf8" stroke-width="1" stroke-dasharray="3 3" opacity="0.5"/>
+            <text x="160" y="309" text-anchor="middle" font-size="12" fill="#38bdf8" opacity="0.75" font-family="monospace">30×30mm 稜鏡投影</text>
+          </g>
+
+          <!-- PCB 40x40 mm Substrate -->
+          <rect x="0" y="0" width="320" height="320" rx="8" fill="#1e293b" stroke="#f1f5f9" stroke-width="1.8"/>
+          <rect x="0" y="0" width="320" height="320" rx="8" fill="url(#grid-mm)"/>
+
+          <!-- Battery 603040 & RF Keep-out Layer -->
+          <g id="layer-bat" class="layer-hidden">
+            <rect x="-8" y="88" width="336" height="240" rx="6" fill="#f59e0b" fill-opacity="0.16" stroke="#f59e0b" stroke-width="1.8" stroke-dasharray="6 3"/>
+            <text x="160" y="112" text-anchor="middle" font-size="12" font-weight="600" fill="#f59e0b">603040 電池 (30×40mm，0.6mm FR4隔板下方)</text>
+            <rect x="32" y="0" width="156" height="44" fill="url(#hatch-rf)" stroke="#ef4444" stroke-width="1.5"/>
+            <text x="110" y="26" text-anchor="middle" font-size="12" font-weight="700" fill="#ef4444">RF 淨空挖空區</text>
+            <line x1="110" y1="44" x2="110" y2="88" stroke="#22c55e" stroke-width="1.6" stroke-dasharray="3 2"/>
+            <text x="116" y="70" font-size="12" fill="#22c55e" font-weight="600">緩衝 5.9mm</text>
+          </g>
+
+          <!-- Key Routing Bus Layer -->
+          <g id="layer-route" class="layer-hidden" fill="none" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M 112 240 L 112 268 M 120 240 L 120 268 M 128 240 L 128 268 M 136 240 L 136 268 M 144 240 L 144 268" stroke="#38bdf8" stroke-width="2.2" opacity="0.9"/>
+            <path d="M 64 236 L 92 236 M 64 242 L 92 242" stroke="#14b8a6" stroke-width="2" opacity="0.9"/>
+            <path d="M 164 208 L 148 208 M 164 214 L 148 214" stroke="#22c55e" stroke-width="2.2" opacity="0.95"/>
+            <path d="M 118 164 L 118 184 M 126 164 L 126 184" stroke="#a855f7" stroke-width="2" opacity="0.9"/>
+            <path d="M 240 248 L 240 282 L 220 282" stroke="#ef4444" stroke-width="2.4" opacity="0.9"/>
+            <path d="M 260 144 L 244 144 M 224 124 L 224 108" stroke="#f59e0b" stroke-width="2.2" opacity="0.9"/>
+          </g>
+
+          <!-- Mounting Holes & Locating Pin -->
+          <g id="layer-holes">
+            <g class="comp-box" onclick="selectComp('pin')" data-id="pin">
+              <circle cx="16" cy="20" r="10" fill="#22c55e" fill-opacity="0.2" stroke="#22c55e" stroke-width="1.6"/>
+              <circle cx="16" cy="20" r="4.5" fill="#0f172a" stroke="#22c55e" stroke-width="1.2"/>
+            </g>
+            <g class="comp-box" onclick="selectComp('m2')" data-id="m2">
+              <circle cx="300" cy="20" r="11" fill="#f59e0b" fill-opacity="0.25" stroke="#f59e0b" stroke-width="1.6"/>
+              <circle cx="300" cy="20" r="5" fill="#0f172a" stroke="#f59e0b" stroke-width="1.2"/>
+            </g>
+            <g class="comp-box" onclick="selectComp('m2')" data-id="m2">
+              <circle cx="300" cy="300" r="11" fill="#f59e0b" fill-opacity="0.25" stroke="#f59e0b" stroke-width="1.6"/>
+              <circle cx="300" cy="300" r="5" fill="#0f172a" stroke="#f59e0b" stroke-width="1.2"/>
+            </g>
+            <g class="comp-box" onclick="selectComp('m2')" data-id="m2">
+              <circle cx="20" cy="300" r="11" fill="#f59e0b" fill-opacity="0.25" stroke="#f59e0b" stroke-width="1.6"/>
+              <circle cx="20" cy="300" r="5" fill="#0f172a" stroke="#f59e0b" stroke-width="1.2"/>
+            </g>
+          </g>
+
+          <!-- TOP COMPONENTS LAYER -->
+          <g id="layer-top">
+            <g class="comp-box" onclick="selectComp('esp32')" data-id="esp32">
+              <rect x="32" y="0" width="123" height="41" rx="2" fill="#ef4444" fill-opacity="0.18" stroke="#ef4444" stroke-width="1.4" stroke-dasharray="3 2"/>
+              <rect x="32" y="41" width="123" height="123" rx="3" fill="#a855f7" fill-opacity="0.25" stroke="#a855f7" stroke-width="1.6"/>
+              <text x="93" y="25" text-anchor="middle" font-size="12" fill="#ef4444" font-weight="600">PCB 天線</text>
+              <text x="93" y="98" text-anchor="middle" font-size="12" fill="#f1f5f9" font-weight="700">ESP32-S3</text>
+              <text x="93" y="114" text-anchor="middle" font-size="12" fill="#94a3b8">MINI-1</text>
+            </g>
+
+            <!-- VEML7700 (Confirmed Active Component) -->
+            <g class="comp-box" onclick="selectComp('veml')" data-id="veml">
+              <rect x="204" y="12" width="54" height="22" rx="3" fill="#22c55e" fill-opacity="0.24" stroke="#22c55e" stroke-width="1.5"/>
+              <text x="231" y="27" text-anchor="middle" font-size="12" fill="#f1f5f9" font-weight="600">VEML7700</text>
+            </g>
+
+            <g class="comp-box" onclick="selectComp('buck')" data-id="buck">
+              <rect x="200" y="56" width="76" height="52" rx="4" fill="#f59e0b" fill-opacity="0.22" stroke="#f59e0b" stroke-width="1.5"/>
+              <text x="238" y="79" text-anchor="middle" font-size="12" fill="#f1f5f9" font-weight="600">3.3V/1.2V</text>
+              <text x="238" y="95" text-anchor="middle" font-size="12" fill="#94a3b8">Low-Iq Buck</text>
+            </g>
+
+            <g class="comp-box" onclick="selectComp('chg')" data-id="chg">
+              <rect x="204" y="124" width="40" height="32" rx="3" fill="#f59e0b" fill-opacity="0.28" stroke="#f59e0b" stroke-width="1.5"/>
+              <text x="224" y="144" text-anchor="middle" font-size="12" fill="#f1f5f9" font-weight="600">充電</text>
+            </g>
+
+            <g class="comp-box" onclick="selectComp('usbc')" data-id="usbc">
+              <rect x="260" y="120" width="64" height="72" rx="4" fill="#334155" stroke="#f1f5f9" stroke-width="1.6"/>
+              <text x="292" y="160" text-anchor="middle" font-size="12" fill="#f1f5f9" font-weight="700" transform="rotate(-90 292 160)">USB-C</text>
+            </g>
+
+            <g class="comp-box" onclick="selectComp('boost')" data-id="boost">
+              <rect x="208" y="204" width="68" height="44" rx="4" fill="#ef4444" fill-opacity="0.22" stroke="#ef4444" stroke-width="1.5"/>
+              <text x="242" y="224" text-anchor="middle" font-size="12" fill="#f1f5f9" font-weight="600">13V Boost</text>
+              <text x="242" y="239" text-anchor="middle" font-size="12" fill="#94a3b8">TPS61040</text>
+            </g>
+
+            <g class="comp-box" onclick="selectComp('btn')" data-id="btn">
+              <rect x="292" y="216" width="30" height="40" rx="3" fill="#38bdf8" fill-opacity="0.25" stroke="#38bdf8" stroke-width="1.5"/>
+              <text x="307" y="240" text-anchor="middle" font-size="12" fill="#f1f5f9" font-weight="600">鍵</text>
+            </g>
+
+            <g class="comp-box" onclick="selectComp('batconn')" data-id="batconn">
+              <rect x="8" y="172" width="44" height="36" rx="3" fill="#f59e0b" fill-opacity="0.2" stroke="#f59e0b" stroke-width="1.4"/>
+              <text x="30" y="194" text-anchor="middle" font-size="12" fill="#f1f5f9" font-weight="600">BAT</text>
+            </g>
+
+            <g class="comp-box" onclick="selectComp('flash')" data-id="flash">
+              <rect x="24" y="220" width="40" height="32" rx="3" fill="#14b8a6" fill-opacity="0.25" stroke="#14b8a6" stroke-width="1.5"/>
+              <text x="44" y="240" text-anchor="middle" font-size="12" fill="#f1f5f9" font-weight="600">Flash</text>
+            </g>
+
+            <g class="comp-box" onclick="selectComp('fpga')" data-id="fpga">
+              <rect x="92" y="184" width="56" height="56" rx="4" fill="#38bdf8" fill-opacity="0.3" stroke="#38bdf8" stroke-width="1.8"/>
+              <text x="120" y="210" text-anchor="middle" font-size="12" fill="#f1f5f9" font-weight="700">iCE40</text>
+              <text x="120" y="226" text-anchor="middle" font-size="12" fill="#f1f5f9">UP5K</text>
+            </g>
+
+            <g class="comp-box comp-selected" onclick="selectComp('lis3dh')" data-id="lis3dh">
+              <rect x="164" y="196" width="24" height="24" rx="3" fill="#22c55e" fill-opacity="0.38" stroke="#22c55e" stroke-width="2"/>
+              <text x="176" y="191" text-anchor="middle" font-size="12" fill="#22c55e" font-weight="700">LIS3DH</text>
+            </g>
+
+            <g class="comp-box" onclick="selectComp('prog')" data-id="prog">
+              <rect x="164" y="120" width="24" height="52" rx="3" fill="#1e293b" stroke="#94a3b8" stroke-width="1.2" stroke-dasharray="2 2"/>
+              <text x="176" y="150" text-anchor="middle" font-size="12" fill="#94a3b8" transform="rotate(-90 176 150)">燒錄孔</text>
+            </g>
+
+            <g class="comp-box" onclick="selectComp('fpc')" data-id="fpc">
+              <rect x="72" y="268" width="148" height="40" rx="3" fill="#ec4899" fill-opacity="0.25" stroke="#ec4899" stroke-width="1.6"/>
+              <text x="146" y="292" text-anchor="middle" font-size="12" fill="#f1f5f9" font-weight="600">30-pin FPC (8080 並口)</text>
+            </g>
+          </g>
+
+          <text x="160" y="340" text-anchor="middle" font-size="12" fill="#94a3b8" font-family="monospace">← 40.0 mm PCB (1格 = 5 mm) →</text>
+        </svg>
+      </div>
+
+      <div>
+        <div class="card">
+          <div class="card-head">
+            <span id="info-title" class="card-title">LIS3DH 三軸加速度計</span>
+            <span id="info-pkg" class="badge">LGA-16 · 3×3 mm</span>
+          </div>
+          <div id="info-pos" class="mono">座標: X 20.5–23.5, Y 24.5–27.5 mm · 高 1.0 mm</div>
+          <p id="info-desc" class="desc">一顆搞定「頂部敲擊(Z軸)＋側面敲擊(±X/±Y軸)＋晃動」。緊鄰板中心與 FPGA，直連 I2C + INT1，待機僅 2–10 µA，免喚醒 ESP32。</p>
+        </div>
+
+        <div class="card">
+          <div class="card-title" style="font-size:14px;">佈局與設計重點（點擊左側元件檢視）</div>
+          <ul>
+            <li><strong>單面貼片</strong>：Bottom 面零零件，隔 0.6mm FR4 放 603040 電池。</li>
+            <li><strong>RF 淨空</strong>：天線靠上緣挖空，距電池留 5.9mm 緩衝。</li>
+            <li><strong>高速直連</strong>：iCE40UP5K 正下方對準 30-pin FPC，8080 並口最短走線。</li>
+            <li><strong>無實體 LED</strong>：電源／充電／低電量直接由 OLED 角落顯示，極致省電與純黑光學。</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const comps = {
+      lis3dh: {
+        title: 'LIS3DH 三軸加速度計',
+        pkg: 'LGA-16 · 3×3 mm',
+        pos: '座標: X 20.5–23.5, Y 24.5–27.5 mm · 高 1.0 mm',
+        desc: '一顆搞定「頂部敲擊(Z軸)＋側面敲擊(±X/±Y軸)＋晃動」。緊鄰板中心與 FPGA，直連 I2C + INT1，待機僅 2–10 µA，免喚醒 ESP32。'
+      },
+      fpga: {
+        title: 'Lattice iCE40UP5K-SG48I',
+        pkg: 'QFN-48 · 7×7 mm',
+        pos: '座標: X 11.5–18.5, Y 23.0–30.0 mm · 高 0.9 mm',
+        desc: '核心動畫渲染與 8080 並口驅動。正下方對齊 30-pin FPC、左側緊貼 W25Q32 Flash、右側直連 LIS3DH，所有高速匯流排皆在 10 mm 內。'
+      },
+      esp32: {
+        title: 'ESP32-S3-MINI-1-N8',
+        pkg: 'LGA 模組 · 15.4×20.5 mm',
+        pos: '座標: X 4.0–19.4, Y 0.0–20.5 mm · 高 2.4 mm',
+        desc: '平時 Deep Sleep (~10 µA)，按鍵喚醒開 BLE 換魚種與每小時 ADC 測電量。上方 5.1 mm 天線區全層淨空/挖空。'
+      },
+      fpc: {
+        title: '30-pin 0.5mm FPC 座',
+        pkg: 'SMD 掀蓋式 · 18.5×5.0 mm',
+        pos: '座標: X 9.0–27.5, Y 33.5–38.5 mm · 高 2.0 mm',
+        desc: '接 1.5 吋 SSD1351 OLED 裸屏排線（8080 8-bit 並口）。右側承接 13V Boost 面板電源，左側進資料線，避免電源雜訊串擾。'
+      },
+      buck: {
+        title: '3.3V & 1.2V Low-Iq Buck (TLV62569×2)',
+        pkg: '雙路降壓區 · SOT-23-5',
+        pos: '座標: X 25.0–34.5, Y 7.0–13.5 mm · 高 1.5 mm',
+        desc: '使用 2 顆 TI TLV62569DBVR（PFM 輕載高效率、Iq 35 µA、2A），分別將電池 3.7–4.2V 降壓成 3.3V 與 FPGA 核心 1.2V。'
+      },
+      boost: {
+        title: '13V OLED Low-Iq Boost (TPS61040)',
+        pkg: '升壓區 · SOT-23-5',
+        pos: '座標: X 26.0–34.5, Y 25.5–31.0 mm · 高 1.5 mm',
+        desc: 'TI TPS61040DBVR，將電池 3.7V 升壓至 12.5–13V 供給 SSD1351 發光面板（Iq 28 µA），帶 EN 腳由 FPGA 控制上電時序與休眠斷電。'
+      },
+      chg: {
+        title: 'TP4056 充電 + Power-Path',
+        pkg: 'ESOP-8 + AO3401A',
+        pos: '座標: X 25.5–30.5, Y 15.5–19.5 mm · 高 1.2 mm',
+        desc: '緊鄰 USB-C 輸入端，350–400 mA CC/CV 充電；CHRG/STDBY 接 GPIO 由 OLED 顯示充電狀態，免實體 LED。'
+      },
+      usbc: {
+        title: 'USB-C 沉板母座（含 USBLC6 ESD）',
+        pkg: 'Mid-Mount · 9×7.5 mm',
+        pos: '座標: X 32.5–40.5, Y 15.0–24.0 mm · 突出 1.6 mm',
+        desc: '負責充電與 ESP32-S3 Native USB 燒錄除錯；右側上下兩顆 M2 螺絲直接吃掉插拔剪力。'
+      },
+      btn: {
+        title: '側邊貼片微動按鍵',
+        pkg: 'SMD 側按 · 3.7×5.0 mm',
+        pos: '座標: X 36.5–40.2, Y 27.0–32.0 mm',
+        desc: '單鍵複用：短按互動、長按 3 秒喚醒 ESP32 開 BLE、按住插電進 USB Download 救磚模式。'
+      },
+      flash: {
+        title: 'W25Q32JVSSIQ SPI Flash',
+        pkg: 'SOIC-8 · 5×4 mm',
+        pos: '座標: X 3.0–8.0, Y 27.5–31.5 mm · 高 1.75 mm',
+        desc: '存放 iCE40UP5K Bitstream 與魚／水草 Sprite 點陣圖素材，緊靠 FPGA 左側 SPI 腳位。'
+      },
+      batconn: {
+        title: 'MX1.25 電池插座',
+        pkg: 'SMD 2-pin · 5.5×4.5 mm',
+        pos: '座標: X 1.0–6.5, Y 21.5–26.0 mm',
+        desc: '正對外殼左側壁 2.5×2.0 mm 走線槽與隔板穿線口，方便免焊拆換 603040 電池。'
+      },
+      prog: {
+        title: 'FPGA SPI 燒錄測試點',
+        pkg: '6-pin 1.27mm / 測試墊',
+        pos: '座標: X 20.5–23.8, Y 15.0–21.5 mm',
+        desc: '引出 CRESET_B、SPI_CS/CLK/MOSI/MISO 與 GND，供外部 LPC11U35/FT232H 寫入 W25Q32。'
+      },
+      veml: {
+        title: 'VEML7700 環境光感測器（已保留）',
+        pkg: 'SMD 光學 · 6.8×2.35 mm',
+        pos: '座標: X 25.5–32.3, Y 1.8–4.2 mm',
+        desc: '依環境亮度自動調暗 OLED 省電 30–45%（全暗可休眠），待機僅 1–2 µA；外殼頂部對應處開 1 個小透光孔。'
+      },
+      m2: {
+        title: 'M2 貫穿鎖點（×3）',
+        pkg: 'Ø 2.2 mm 螺絲孔',
+        pos: '右上 (37.5,2.5) · 右下 (37.5,37.5) · 左下 (2.5,37.5)',
+        desc: '三點固定於底殼獨立螺絲柱，吃掉 USB-C 插拔與側鍵按壓剪力，完全避開下方電池。'
+      },
+      pin: {
+        title: '塑膠定位銷（避開天線）',
+        pkg: 'Ø 2.0 mm 非金屬定位孔',
+        pos: '左上 (2.0, 2.5) mm',
+        desc: '套入底殼一體成型塑膠定位柱，防旋轉且不引入金屬螺絲干擾 ESP32-S3-MINI-1 天線。'
+      }
+    };
+
+    function selectComp(id) {
+      document.querySelectorAll('.comp-box').forEach(el => el.classList.remove('comp-selected'));
+      document.querySelectorAll(`[data-id="${id}"]`).forEach(el => el.classList.add('comp-selected'));
+      const c = comps[id];
+      if (!c) return;
+      document.getElementById('info-title').textContent = c.title;
+      document.getElementById('info-pkg').textContent = c.pkg;
+      document.getElementById('info-pos').textContent = c.pos;
+      document.getElementById('info-desc').textContent = c.desc;
+    }
+
+    function toggleLayer(name) {
+      const el = document.getElementById('layer-' + name);
+      const btn = document.getElementById('btn-' + name);
+      const hidden = el.classList.toggle('layer-hidden');
+      btn.classList.toggle('active', !hidden);
+    }
+  </script>
+</body>
+</html>
