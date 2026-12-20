@@ -1,4 +1,4 @@
-# AquaCube 🐠🧊
+# AquaCube
 
 > **掌上型超低功耗全像桌面水族箱 — Lattice `iCE40UP5K` FPGA 硬體渲染 × 無線長續航光學裝飾品**
 
@@ -36,6 +36,19 @@
 | **電源樹 (Rev 1.0)** | `TLV62569` ×2 (3.3V / 1.2V Low-Iq Buck) ＋ `TPS61040` (12V OLED Boost) ＋ `TP4056` + `AO3401A` Power-Path |
 | **電池** | `603040` 3.7V 800 mAh 鋰聚合物電池 (BSMI) |
 | **開源工具鏈** | `OSS CAD Suite` (`Yosys` + `nextpnr-ice40` + `icepack` + `iverilog` + `GTKWave`)、`ESP-IDF`、`KiCad 8/9` |
+
+---
+
+## 開發工具介紹（Development Toolchain）
+
+本專案全面採用開源與免費工程工具鏈，兼顧快速迭代與版控自動化：
+
+| 工具 | 用途 | 說明 |
+| --- | --- | --- |
+| **OSS CAD Suite** | FPGA 全流程開源工具鏈 | 整合 `Yosys`（RTL 合成）、`nextpnr-ice40`（佈局繞線與時序分析）、`icepack`（產出 `.bin` Bitstream）、`iverilog` / `vvp`（模擬測試）與 `GTKWave`（波形檢視），編譯 `iCE40UP5K` 僅需 2–5 秒。 |
+| **ESP-IDF** | ESP32-S3 韌體開發框架 | 負責 Deep Sleep 超低功耗休眠、BLE GATT 設定服務、側鍵喚醒與定時 ADC 電池電壓量測。 |
+| **KiCad 8/9** | 電路圖與 4 層 PCB 設計 | 繪製 PoC 與 Rev 1.0 電路圖、40×40 mm 4 層單板 Layout，並匯出 Gerber 與 0.10 mm 無框鋼網 `F_Paste` 製造檔。 |
+| **Antigravity IDE** | 統一開發環境 | 搭配 `Verilog-HDL/SystemVerilog` 擴充功能與內建終端機，一站式撰寫 Verilog、C、Makefile 與執行自動化模擬。 |
 
 ---
 
